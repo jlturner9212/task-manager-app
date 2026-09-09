@@ -1,7 +1,8 @@
 const statusConfig = {
-  pending:     { label: 'Pending',     classes: 'bg-yellow-900/30 text-yellow-400 border border-yellow-800' },
-  in_progress: { label: 'In Progress', classes: 'bg-blue-900/30 text-blue-400 border border-blue-800' },
-  completed:   { label: 'Completed',   classes: 'bg-green-900/30 text-green-400 border border-green-800' },
+  not_started: { label: 'Not Started', color: '#cbd5e1', border: '#475569', background: 'rgba(51, 65, 85, 0.45)' },
+  pending:     { label: 'Pending',     color: '#facc15', border: '#854d0e', background: 'rgba(113, 63, 18, 0.3)' },
+  in_progress: { label: 'In Progress', color: '#60a5fa', border: '#1e40af', background: 'rgba(30, 58, 138, 0.3)' },
+  completed:   { label: 'Completed',   color: '#4ade80', border: '#166534', background: 'rgba(20, 83, 45, 0.3)' },
 };
 
 const priorityConfig = {
@@ -19,7 +20,15 @@ export default function TaskCard({ task, onEdit, onDelete }) {
       <td className="px-4 py-3 font-medium text-slate-100">{task.title}</td>
       <td className="px-4 py-3 text-sm text-slate-400 max-w-xs truncate">{task.description}</td>
       <td className="px-4 py-3">
-        <span className={`text-xs font-semibold px-2 py-1 ${status.classes}`}>
+        <span style={{
+          display: 'inline-block',
+          padding: '4px 8px',
+          color: status.color,
+          backgroundColor: status.background,
+          border: `1px solid ${status.border}`,
+          fontSize: '12px',
+          fontWeight: 600,
+        }}>
           {status.label}
         </span>
       </td>

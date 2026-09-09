@@ -28,7 +28,7 @@ The setup script will build the Docker images, start all services, run migration
 | Service  | URL                                  |
 |----------|--------------------------------------|
 | Frontend | http://localhost:3000                |
-| API      | http://localhost:8080/api/v1/tasks   |
+| API      | http://localhost:8081/api/v1/tasks   |
 
 ## Environment Variables
 
@@ -83,7 +83,7 @@ If you prefer to run services locally:
 # Backend
 bundle install
 rails db:create db:migrate db:seed
-rails server -p 8080
+rails server -p 8081
 
 # Frontend
 cd frontend

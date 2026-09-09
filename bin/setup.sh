@@ -22,4 +22,4 @@ docker compose exec api bundle exec rails db:seed
 echo "✅ Setup complete!"
 echo ""
 echo "  Frontend: http://localhost:3000"
-echo "  API:      http://localhost:8080/api/v1/tasks"
+echo "  API:      http://localhost:8081/api/v1/tasks"

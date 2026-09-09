@@ -27,6 +27,7 @@ export default function SearchBar({ query, status, priority, onChange }) {
           style={{ ...inputStyle, paddingRight: '28px', cursor: 'pointer' }}
         >
           <option value="">All Statuses</option>
+          <option value="not_started">Not Started</option>
           <option value="pending">Pending</option>
           <option value="in_progress">In Progress</option>
           <option value="completed">Completed</option>

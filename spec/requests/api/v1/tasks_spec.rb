@@ -5,7 +5,7 @@ RSpec.describe "Api::V1::Tasks", type: :request do
     {
       title: "Test Task",
       description: "Test description",
-      status: "pending",
+      status: "not_started",
       priority: "medium",
       due_date: Date.today + 7
     }
@@ -29,6 +29,14 @@ RSpec.describe "Api::V1::Tasks", type: :request do
       get "/api/v1/tasks", params: { status: "completed" }
       tasks = JSON.parse(response.body)
       expect(tasks.all? { |t| t["status"] == "completed" }).to be true
+    end
+
+    it "filters tasks that have not started" do
+      Task.create!(valid_attributes.merge(title: "Future Task", status: "not_started"))
+      get "/api/v1/tasks", params: { status: "not_started" }
+      tasks = JSON.parse(response.body)
+      expect(tasks).not_to be_empty
+      expect(tasks.all? { |task| task["status"] == "not_started" }).to be true
     end
 
     it "filters by priority" do

@@ -43,7 +43,10 @@ export default function App() {
       setShowForm(false);
       setEditingTask(null);
       fetchTasks();
-    } catch (err) { console.error('Failed to save task', err); }
+    } catch (err) {
+      console.error('Failed to save task', err);
+      throw err;
+    }
   };
   const handleEdit = (task) => { setEditingTask(task); setShowForm(true); };
   const handleDelete = async (id) => {
@@ -55,6 +58,7 @@ export default function App() {
 
   const stats = [
     { label: 'Total',       value: tasks.length,                                         color: '#e2e8f0' },
+    { label: 'Not Started', value: tasks.filter(t => t.status === 'not_started').length,  color: '#94a3b8' },
     { label: 'Pending',     value: tasks.filter(t => t.status === 'pending').length,      color: '#facc15' },
     { label: 'In Progress', value: tasks.filter(t => t.status === 'in_progress').length,  color: '#60a5fa' },
     { label: 'Completed',   value: tasks.filter(t => t.status === 'completed').length,    color: '#4ade80' },

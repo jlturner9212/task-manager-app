@@ -39,28 +39,28 @@ tasks = [
   {
     title: "Write RSpec tests",
     description: "Cover model validations, and API request specs for all endpoints.",
-    status: :pending,
+    status: :not_started,
     priority: :medium,
     due_date: Date.today + 5
   },
   {
     title: "Containerize with Docker",
     description: "Write Dockerfiles for API and frontend, wire up docker-compose.",
-    status: :pending,
+    status: :not_started,
     priority: :low,
     due_date: Date.today + 7
   },
   {
     title: "Hire Jeff",
     description: "Bring on an experienced and determined developer.",
-    status: :pending,
+    status: :not_started,
     priority: :high,
     due_date: Date.today + 7
   },
   {
     title: "Build amazing things",
     description: "Build amazing - Legendary applications with Reveal.",
-    status: :pending,
+    status: :not_started,
     priority: :high,
     due_date: Date.today + 7
   }

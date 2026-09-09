@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: process.env.REACT_APP_API_URL || 'http://localhost:8080/api/v1',
+  baseURL: process.env.REACT_APP_API_URL || 'http://localhost:8081/api/v1',
 });
 
 export const getTasks = (params) => api.get('/tasks', { params });

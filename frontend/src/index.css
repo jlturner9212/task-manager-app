@@ -23,3 +23,226 @@ body, html, #root {
   height: 100%;
   margin: 0;
 }
+
+.task-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(2, 6, 12, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.task-modal {
+  width: min(100%, 520px);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  color: #e2e8f0;
+  background: #0d1117;
+  border: 1px solid #334155;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(59, 130, 246, 0.06);
+}
+
+.task-modal__header,
+.task-modal__heading,
+.task-form__actions {
+  display: flex;
+  align-items: center;
+}
+
+.task-form__error {
+  padding: 11px 12px;
+  color: #fca5a5;
+  background: rgba(127, 29, 29, 0.22);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.task-modal__header {
+  min-height: 64px;
+  justify-content: space-between;
+  padding: 0 24px;
+  border-bottom: 1px solid #273449;
+}
+
+.task-modal__heading {
+  gap: 12px;
+}
+
+.task-modal__indicator {
+  width: 7px;
+  height: 7px;
+  background: #3b82f6;
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.75);
+}
+
+.task-modal__title {
+  margin: 0;
+  color: #60a5fa;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.task-modal__close {
+  width: 34px;
+  height: 34px;
+  color: #64748b;
+  background: transparent;
+  border: 1px solid transparent;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+
+.task-modal__close:hover,
+.task-modal__close:focus-visible {
+  color: #e2e8f0;
+  background: #151c27;
+  border-color: #334155;
+}
+
+.task-form {
+  display: grid;
+  gap: 20px;
+  padding: 24px;
+}
+
+.task-form__field {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+}
+
+.task-form__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.task-form__label {
+  color: #718096;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.task-form__control {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: #e2e8f0;
+  background: #0a0c10;
+  border: 1px solid #334155;
+  border-radius: 0;
+  outline: none;
+  font: inherit;
+  font-size: 14px;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+
+.task-form__control::placeholder {
+  color: #475569;
+}
+
+.task-form__control:hover {
+  border-color: #475569;
+}
+
+.task-form__control:focus {
+  background: #0c1119;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.task-form__textarea {
+  resize: vertical;
+  min-height: 108px;
+}
+
+.task-form__date {
+  color-scheme: dark;
+}
+
+.task-form__actions {
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 4px;
+  padding-top: 20px;
+  border-top: 1px solid #1e293b;
+}
+
+.task-form__button {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+
+.task-form__button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.task-form__button--secondary {
+  color: #94a3b8;
+  background: transparent;
+  border-color: #334155;
+}
+
+.task-form__button--secondary:hover {
+  color: #e2e8f0;
+  background: #151c27;
+  border-color: #64748b;
+}
+
+.task-form__button--primary {
+  color: #fff;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.task-form__button--primary:hover {
+  background: #3b82f6;
+  border-color: #3b82f6;
+}
+
+.task-form__button:focus-visible,
+.task-modal__close:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .task-modal-backdrop {
+    align-items: flex-end;
+    padding: 12px;
+  }
+
+  .task-modal {
+    max-height: calc(100vh - 24px);
+  }
+
+  .task-modal__header,
+  .task-form {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .task-form__row {
+    grid-template-columns: 1fr;
+  }
+}
