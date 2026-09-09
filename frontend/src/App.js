@@ -1,8 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { getTasks, createTask, updateTask, deleteTask } from './api/tasks';
+import { getProjects, createProject, deleteProject } from './api/projects';
 import TaskList from './components/TaskList';
 import TaskForm from './components/TaskForm';
 import SearchBar from './components/SearchBar';
+import ProjectTabs from './components/ProjectTabs';
+import ProjectForm from './components/ProjectForm';
 
 const container = {
   maxWidth: '1100px',
@@ -12,10 +15,22 @@ const container = {
 
 export default function App() {
   const [tasks, setTasks] = useState([]);
+  const [projects, setProjects] = useState([]);
+  const [selectedProjectId, setSelectedProjectId] = useState('');
   const [filters, setFilters] = useState({ query: '', status: '', priority: '' });
   const [editingTask, setEditingTask] = useState(null);
   const [showForm, setShowForm] = useState(false);
+  const [showProjectForm, setShowProjectForm] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const fetchProjects = useCallback(async () => {
+    try {
+      const { data } = await getProjects();
+      setProjects(data);
+    } catch (err) {
+      console.error('Failed to fetch projects', err);
+    }
+  }, []);
 
   const fetchTasks = useCallback(async () => {
     setLoading(true);
@@ -24,6 +39,7 @@ export default function App() {
         q: filters.query,
         status: filters.status,
         priority: filters.priority,
+        project_id: selectedProjectId || undefined,
       });
       setTasks(data);
     } catch (err) {
@@ -31,8 +47,9 @@ export default function App() {
     } finally {
       setLoading(false);
     }
-  }, [filters]);
+  }, [filters, selectedProjectId]);
 
+  useEffect(() => { fetchProjects(); }, [fetchProjects]);
   useEffect(() => { fetchTasks(); }, [fetchTasks]);
 
   const handleFilterChange = (changed) => setFilters((f) => ({ ...f, ...changed }));
@@ -55,6 +72,25 @@ export default function App() {
     fetchTasks();
   };
   const handleCancel = () => { setShowForm(false); setEditingTask(null); };
+
+  const handleProjectSubmit = async (form) => {
+    try {
+      const { data } = await createProject(form);
+      setShowProjectForm(false);
+      await fetchProjects();
+      setSelectedProjectId(data.id);
+    } catch (err) {
+      console.error('Failed to save project', err);
+      throw err;
+    }
+  };
+  const handleDeleteProject = async (project) => {
+    if (!window.confirm(`Delete "${project.name}" and all of its tasks?`)) return;
+    await deleteProject(project.id);
+    if (String(selectedProjectId) === String(project.id)) setSelectedProjectId('');
+    await fetchProjects();
+    fetchTasks();
+  };
 
   const stats = [
     { label: 'Total',       value: tasks.length,                                         color: '#e2e8f0' },
@@ -124,18 +160,36 @@ export default function App() {
 
       {/* Main */}
       <main style={{ ...container, paddingTop: '32px', paddingBottom: '32px' }}>
+        <div style={{ marginBottom: '20px' }}>
+          <ProjectTabs
+            projects={projects}
+            selectedProjectId={selectedProjectId}
+            onSelect={setSelectedProjectId}
+            onNewProject={() => setShowProjectForm(true)}
+            onDeleteProject={handleDeleteProject}
+          />
+        </div>
         <SearchBar {...filters} onChange={handleFilterChange} />
         {loading ? (
           <div style={{ textAlign: 'center', padding: '80px 0', color: '#475569', fontSize: '11px', letterSpacing: '0.2em', textTransform: 'uppercase' }}>
             Loading...
           </div>
         ) : (
-          <TaskList tasks={tasks} onEdit={handleEdit} onDelete={handleDelete} />
+          <TaskList tasks={tasks} projects={projects} onEdit={handleEdit} onDelete={handleDelete} />
         )}
       </main>
 
       {showForm && (
-        <TaskForm task={editingTask} onSubmit={handleSubmit} onCancel={handleCancel} />
+        <TaskForm
+          task={editingTask}
+          projects={projects}
+          defaultProjectId={selectedProjectId}
+          onSubmit={handleSubmit}
+          onCancel={handleCancel}
+        />
+      )}
+      {showProjectForm && (
+        <ProjectForm onSubmit={handleProjectSubmit} onCancel={() => setShowProjectForm(false)} />
       )}
     </div>
   );

@@ -8,6 +8,7 @@ class Api::V1::TasksController < ApplicationController
     @tasks = @tasks.where("title ILIKE ? OR description ILIKE ?", "%#{params[:q]}%", "%#{params[:q]}%") if params[:q].present?
     @tasks = @tasks.where(status: params[:status]) if params[:status].present?
     @tasks = @tasks.where(priority: params[:priority]) if params[:priority].present?
+    @tasks = @tasks.where(project_id: params[:project_id]) if params[:project_id].present?
 
     render json: @tasks
   end
@@ -56,6 +57,6 @@ class Api::V1::TasksController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def task_params
-      params.require(:task).permit(:title, :description, :status, :priority, :due_date)
+      params.require(:task).permit(:title, :description, :status, :priority, :due_date, :project_id)
     end
 end

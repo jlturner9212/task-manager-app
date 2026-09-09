@@ -1,13 +1,16 @@
 require 'rails_helper'
 
 RSpec.describe "Api::V1::Tasks", type: :request do
+  let(:project) { Project.create!(name: "Test Project") }
+
   let(:valid_attributes) do
     {
       title: "Test Task",
       description: "Test description",
       status: "not_started",
       priority: "medium",
-      due_date: Date.today + 7
+      due_date: Date.today + 7,
+      project_id: project.id
     }
   end
 
@@ -58,6 +61,14 @@ RSpec.describe "Api::V1::Tasks", type: :request do
       get "/api/v1/tasks", params: { q: "Unique searchable description" }
       tasks = JSON.parse(response.body)
       expect(tasks.any? { |t| t["description"] == "Unique searchable description" }).to be true
+    end
+
+    it "filters by project" do
+      other_project = Project.create!(name: "Other Project")
+      Task.create!(valid_attributes.merge(title: "Other Project Task", project_id: other_project.id))
+      get "/api/v1/tasks", params: { project_id: project.id }
+      tasks = JSON.parse(response.body)
+      expect(tasks.all? { |t| t["project_id"] == project.id }).to be true
     end
   end
 

@@ -1,0 +1,90 @@
+import { useState, useEffect, useRef } from 'react';
+
+const empty = { name: '', description: '' };
+
+export default function ProjectForm({ project, onSubmit, onCancel }) {
+  const [form, setForm] = useState(empty);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const nameInputRef = useRef(null);
+
+  useEffect(() => { setForm(project ? { ...project } : empty); }, [project]);
+
+  useEffect(() => {
+    nameInputRef.current?.focus();
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') onCancel();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [onCancel]);
+
+  const handleChange = (e) => {
+    setError('');
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setError('');
+    try {
+      await onSubmit(form);
+    } catch (err) {
+      const apiErrors = err.response?.data;
+      const message = apiErrors && typeof apiErrors === 'object'
+        ? Object.entries(apiErrors).map(([field, messages]) => `${field} ${[].concat(messages).join(', ')}`).join('. ')
+        : 'Could not save the project. Check that the API is running and try again.';
+      setError(message);
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div
+      className="task-modal-backdrop"
+      onMouseDown={(event) => { if (event.target === event.currentTarget) onCancel(); }}
+    >
+      <section className="task-modal" role="dialog" aria-modal="true" aria-labelledby="project-form-title">
+        <div className="task-modal__header">
+          <div className="task-modal__heading">
+            <span className="task-modal__indicator" aria-hidden="true" />
+            <h2 id="project-form-title" className="task-modal__title">
+              {project ? 'Edit Project' : 'New Project'}
+            </h2>
+          </div>
+          <button type="button" onClick={onCancel} className="task-modal__close" aria-label="Close project form">×</button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="task-form">
+          <div className="task-form__field">
+            <label htmlFor="project-name" className="task-form__label">Name *</label>
+            <input ref={nameInputRef} id="project-name" name="name" value={form.name} onChange={handleChange} required className="task-form__control" placeholder="Project name" />
+          </div>
+          <div className="task-form__field">
+            <label htmlFor="project-description" className="task-form__label">Description</label>
+            <textarea id="project-description" name="description" value={form.description || ''} onChange={handleChange} rows={4} className="task-form__control task-form__textarea" placeholder="Project description" />
+          </div>
+
+          {error && <div className="task-form__error" role="alert">{error}</div>}
+
+          <div className="task-form__actions">
+            <button type="button" onClick={onCancel} disabled={submitting}
+              className="task-form__button task-form__button--secondary">
+              Cancel
+            </button>
+            <button type="submit" disabled={submitting}
+              className="task-form__button task-form__button--primary">
+              {submitting ? 'Saving…' : project ? 'Update' : 'Create'}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  );
+}

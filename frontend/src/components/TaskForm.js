@@ -1,14 +1,16 @@
 import { useState, useEffect, useRef } from 'react';
 
-const empty = { title: '', description: '', status: 'not_started', priority: 'medium', due_date: '' };
+const empty = { title: '', description: '', status: 'not_started', priority: 'medium', due_date: '', project_id: '' };
 
-export default function TaskForm({ task, onSubmit, onCancel }) {
+export default function TaskForm({ task, projects, defaultProjectId, onSubmit, onCancel }) {
   const [form, setForm] = useState(empty);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const titleInputRef = useRef(null);
 
-  useEffect(() => { setForm(task ? { ...task } : empty); }, [task]);
+  useEffect(() => {
+    setForm(task ? { ...task } : { ...empty, project_id: defaultProjectId || '' });
+  }, [task, defaultProjectId]);
 
   useEffect(() => {
     titleInputRef.current?.focus();
@@ -66,6 +68,15 @@ export default function TaskForm({ task, onSubmit, onCancel }) {
           <div className="task-form__field">
             <label htmlFor="task-title" className="task-form__label">Title *</label>
             <input ref={titleInputRef} id="task-title" name="title" value={form.title} onChange={handleChange} required className="task-form__control" placeholder="Task title" />
+          </div>
+          <div className="task-form__field">
+            <label htmlFor="task-project" className="task-form__label">Project *</label>
+            <select id="task-project" name="project_id" value={form.project_id || ''} onChange={handleChange} required className="task-form__control">
+              <option value="" disabled>Select a project</option>
+              {(projects || []).map((project) => (
+                <option key={project.id} value={project.id}>{project.name}</option>
+              ))}
+            </select>
           </div>
           <div className="task-form__field">
             <label htmlFor="task-description" className="task-form__label">Description</label>
