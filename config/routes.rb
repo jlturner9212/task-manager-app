@@ -1,7 +1,9 @@
 Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
-      resources :projects
+      resources :projects do
+        patch :reorder_tasks, on: :member, to: "tasks#reorder"
+      end
       resources :tasks
     end
   end

@@ -11,13 +11,32 @@ const priorityConfig = {
   high:   { label: 'High',   color: '#f87171', count: 3 },
 };
 
-export default function TaskCard({ task, projects, onEdit, onDelete }) {
+export default function TaskCard({
+  task, projects, onEdit, onDelete,
+  reorderable, isDragging, isDragOver, onDragStart, onDragOver, onDrop, onDragEnd,
+}) {
   const status = statusConfig[task.status] || statusConfig.pending;
   const priority = priorityConfig[task.priority] || priorityConfig.low;
   const project = (projects || []).find((p) => String(p.id) === String(task.project_id));
 
   return (
-    <tr className="border-b border-slate-800 hover:bg-slate-800/40 transition-colors group">
+    <tr
+      className="border-b border-slate-800 hover:bg-slate-800/40 transition-colors group"
+      draggable={reorderable}
+      onDragStart={onDragStart}
+      onDragOver={onDragOver}
+      onDrop={onDrop}
+      onDragEnd={onDragEnd}
+      style={{
+        opacity: isDragging ? 0.4 : 1,
+        boxShadow: isDragOver ? 'inset 0 2px 0 0 #60a5fa' : 'none',
+      }}
+    >
+      {reorderable && (
+        <td className="px-2 py-3 text-slate-600" style={{ cursor: 'grab', textAlign: 'center' }} title="Drag to reorder">
+          ⠿
+        </td>
+      )}
       <td className="px-4 py-3 font-medium text-slate-100">{task.title}</td>
       <td className="px-4 py-3 text-sm text-slate-400">{project?.name || '—'}</td>
       <td className="px-4 py-3 text-sm text-slate-400 max-w-xs truncate">{task.description}</td>

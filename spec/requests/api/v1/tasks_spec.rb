@@ -129,4 +129,35 @@ RSpec.describe "Api::V1::Tasks", type: :request do
       expect(response).to have_http_status(:no_content)
     end
   end
+
+  describe "PATCH /api/v1/projects/:id/reorder_tasks" do
+    let!(:task_a) { Task.create!(valid_attributes.merge(title: "A")) }
+    let!(:task_b) { Task.create!(valid_attributes.merge(title: "B")) }
+    let!(:task_c) { Task.create!(valid_attributes.merge(title: "C")) }
+
+    it "reorders tasks within the project" do
+      patch "/api/v1/projects/#{project.id}/reorder_tasks",
+        params: { task_ids: [ task_c.id, task_a.id, task_b.id ] }
+
+      expect(response).to have_http_status(:ok)
+      ordered_titles = JSON.parse(response.body).map { |t| t["title"] }
+      expect(ordered_titles).to eq(%w[C A B])
+    end
+
+    it "does not move tasks belonging to another project" do
+      other_project = Project.create!(name: "Other Project")
+      other_task = Task.create!(valid_attributes.merge(title: "Other", project_id: other_project.id))
+
+      patch "/api/v1/projects/#{project.id}/reorder_tasks",
+        params: { task_ids: [ other_task.id, task_a.id, task_b.id, task_c.id ] }
+
+      expect(response).to have_http_status(:ok)
+      expect(other_task.reload.project_id).to eq(other_project.id)
+    end
+
+    it "returns 404 for a missing project" do
+      patch "/api/v1/projects/99999/reorder_tasks", params: { task_ids: [ task_a.id ] }
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 end

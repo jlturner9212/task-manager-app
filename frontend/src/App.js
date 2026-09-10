@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { getTasks, createTask, updateTask, deleteTask } from './api/tasks';
+import { getTasks, createTask, updateTask, deleteTask, reorderTasks } from './api/tasks';
 import { getProjects, createProject, deleteProject } from './api/projects';
 import TaskList from './components/TaskList';
 import TaskForm from './components/TaskForm';
@@ -72,6 +72,17 @@ export default function App() {
     fetchTasks();
   };
   const handleCancel = () => { setShowForm(false); setEditingTask(null); };
+
+  const reorderable = Boolean(selectedProjectId) && !filters.query && !filters.status && !filters.priority;
+  const handleReorder = async (reorderedTasks) => {
+    setTasks(reorderedTasks);
+    try {
+      await reorderTasks(selectedProjectId, reorderedTasks.map((t) => t.id));
+    } catch (err) {
+      console.error('Failed to reorder tasks', err);
+      fetchTasks();
+    }
+  };
 
   const handleProjectSubmit = async (form) => {
     try {
@@ -168,6 +179,11 @@ export default function App() {
             onNewProject={() => setShowProjectForm(true)}
             onDeleteProject={handleDeleteProject}
           />
+          {!reorderable && (
+            <p style={{ fontSize: '11px', color: '#475569', marginTop: '10px' }}>
+              Select a single project with no filters applied to drag and reorder its tasks.
+            </p>
+          )}
         </div>
         <SearchBar {...filters} onChange={handleFilterChange} />
         {loading ? (
@@ -175,7 +191,14 @@ export default function App() {
             Loading...
           </div>
         ) : (
-          <TaskList tasks={tasks} projects={projects} onEdit={handleEdit} onDelete={handleDelete} />
+          <TaskList
+            tasks={tasks}
+            projects={projects}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            reorderable={reorderable}
+            onReorder={handleReorder}
+          />
         )}
       </main>
 

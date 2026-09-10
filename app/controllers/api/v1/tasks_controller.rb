@@ -9,6 +9,7 @@ class Api::V1::TasksController < ApplicationController
     @tasks = @tasks.where(status: params[:status]) if params[:status].present?
     @tasks = @tasks.where(priority: params[:priority]) if params[:priority].present?
     @tasks = @tasks.where(project_id: params[:project_id]) if params[:project_id].present?
+    @tasks = @tasks.order(:project_id, :position)
 
     render json: @tasks
   end
@@ -42,6 +43,21 @@ class Api::V1::TasksController < ApplicationController
   def destroy
     @task.destroy!
     head :no_content
+  end
+
+  # PATCH /projects/1/reorder_tasks
+  def reorder
+    project = Project.find(params[:id])
+    task_ids = Array(params[:task_ids]).map(&:to_i)
+    tasks_by_id = project.tasks.where(id: task_ids).index_by(&:id)
+
+    ActiveRecord::Base.transaction do
+      task_ids.each_with_index do |task_id, index|
+        tasks_by_id[task_id]&.update_column(:position, index + 1)
+      end
+    end
+
+    render json: project.tasks.order(:position)
   end
 
   private
