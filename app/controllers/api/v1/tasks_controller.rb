@@ -73,6 +73,6 @@ class Api::V1::TasksController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def task_params
-      params.require(:task).permit(:title, :description, :status, :priority, :due_date, :project_id)
+      params.require(:task).permit(:title, :description, :status, :priority, :due_date, :project_id, :parent_task_id)
     end
 end

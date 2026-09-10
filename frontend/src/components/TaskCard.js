@@ -14,6 +14,7 @@ const priorityConfig = {
 export default function TaskCard({
   task, projects, onEdit, onDelete,
   reorderable, isDragging, isDragOver, onDragStart, onDragOver, onDrop, onDragEnd,
+  isSubtask, subtaskCount, isCollapsed, onToggleCollapse,
 }) {
   const status = statusConfig[task.status] || statusConfig.pending;
   const priority = priorityConfig[task.priority] || priorityConfig.low;
@@ -21,23 +22,49 @@ export default function TaskCard({
 
   return (
     <tr
-      className="border-b border-slate-800 hover:bg-slate-800/40 transition-colors group"
-      draggable={reorderable}
-      onDragStart={onDragStart}
-      onDragOver={onDragOver}
-      onDrop={onDrop}
-      onDragEnd={onDragEnd}
+      className={`border-b border-slate-800 hover:bg-slate-800/40 transition-colors group ${isSubtask ? 'bg-black/20' : ''}`}
+      draggable={reorderable && !isSubtask}
+      onDragStart={!isSubtask ? onDragStart : undefined}
+      onDragOver={!isSubtask ? onDragOver : undefined}
+      onDrop={!isSubtask ? onDrop : undefined}
+      onDragEnd={!isSubtask ? onDragEnd : undefined}
       style={{
         opacity: isDragging ? 0.4 : 1,
         boxShadow: isDragOver ? 'inset 0 2px 0 0 #60a5fa' : 'none',
       }}
     >
+      <td className="px-2 py-3 text-center" style={{ width: '32px' }}>
+        {!isSubtask && subtaskCount > 0 && (
+          <button
+            onClick={onToggleCollapse}
+            aria-label={isCollapsed ? 'Expand subtasks' : 'Collapse subtasks'}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: '#60a5fa',
+              cursor: 'pointer',
+              fontSize: '11px',
+              padding: 0,
+            }}
+          >
+            {isCollapsed ? '▸' : '▾'}
+          </button>
+        )}
+      </td>
       {reorderable && (
-        <td className="px-2 py-3 text-slate-600" style={{ cursor: 'grab', textAlign: 'center' }} title="Drag to reorder">
-          ⠿
+        <td className="px-2 py-3 text-slate-600" style={{ cursor: isSubtask ? 'default' : 'grab', textAlign: 'center' }} title={isSubtask ? undefined : 'Drag to reorder'}>
+          {isSubtask ? '' : '⠿'}
         </td>
       )}
-      <td className="px-4 py-3 font-medium text-slate-100">{task.title}</td>
+      <td className="px-4 py-3 font-medium text-slate-100" style={isSubtask ? { paddingLeft: '32px', fontWeight: 400, color: '#94a3b8' } : undefined}>
+        {isSubtask && <span style={{ color: '#475569', marginRight: '6px' }}>↳</span>}
+        {task.title}
+        {!isSubtask && subtaskCount > 0 && (
+          <span style={{ marginLeft: '8px', fontSize: '11px', color: '#475569' }}>
+            ({subtaskCount} subtask{subtaskCount === 1 ? '' : 's'})
+          </span>
+        )}
+      </td>
       <td className="px-4 py-3 text-sm text-slate-400">{project?.name || '—'}</td>
       <td className="px-4 py-3 text-sm text-slate-400 max-w-xs truncate">{task.description}</td>
       <td className="px-4 py-3">

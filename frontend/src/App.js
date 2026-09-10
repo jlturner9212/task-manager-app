@@ -74,10 +74,13 @@ export default function App() {
   const handleCancel = () => { setShowForm(false); setEditingTask(null); };
 
   const reorderable = Boolean(selectedProjectId) && !filters.query && !filters.status && !filters.priority;
-  const handleReorder = async (reorderedTasks) => {
-    setTasks(reorderedTasks);
+  const handleReorder = async (reorderedTopLevelTasks) => {
+    const positionByTaskId = new Map(reorderedTopLevelTasks.map((t, index) => [t.id, index + 1]));
+    setTasks((prev) => prev.map((t) => (
+      positionByTaskId.has(t.id) ? { ...t, position: positionByTaskId.get(t.id) } : t
+    )));
     try {
-      await reorderTasks(selectedProjectId, reorderedTasks.map((t) => t.id));
+      await reorderTasks(selectedProjectId, reorderedTopLevelTasks.map((t) => t.id));
     } catch (err) {
       console.error('Failed to reorder tasks', err);
       fetchTasks();
@@ -206,6 +209,7 @@ export default function App() {
         <TaskForm
           task={editingTask}
           projects={projects}
+          tasks={tasks}
           defaultProjectId={selectedProjectId}
           onSubmit={handleSubmit}
           onCancel={handleCancel}

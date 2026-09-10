@@ -101,6 +101,15 @@ RSpec.describe "Api::V1::Tasks", type: :request do
       expect(response).to have_http_status(:unprocessable_entity)
       expect(JSON.parse(response.body)).to have_key("title")
     end
+
+    it "creates a subtask under a parent task" do
+      parent = Task.create!(valid_attributes.merge(title: "Parent Task"))
+
+      post "/api/v1/tasks", params: { task: valid_attributes.merge(title: "Subtask", parent_task_id: parent.id) }
+
+      expect(response).to have_http_status(:created)
+      expect(JSON.parse(response.body)["parent_task_id"]).to eq(parent.id)
+    end
   end
 
   describe "PATCH /api/v1/tasks/:id" do

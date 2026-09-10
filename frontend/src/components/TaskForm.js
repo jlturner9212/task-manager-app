@@ -1,16 +1,23 @@
 import { useState, useEffect, useRef } from 'react';
 
-const empty = { title: '', description: '', status: 'not_started', priority: 'medium', due_date: '', project_id: '' };
+const empty = { title: '', description: '', status: 'not_started', priority: 'medium', due_date: '', project_id: '', parent_task_id: '' };
 
-export default function TaskForm({ task, projects, defaultProjectId, onSubmit, onCancel }) {
+export default function TaskForm({ task, projects, tasks, defaultProjectId, onSubmit, onCancel }) {
   const [form, setForm] = useState(empty);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const titleInputRef = useRef(null);
 
   useEffect(() => {
-    setForm(task ? { ...task } : { ...empty, project_id: defaultProjectId || '' });
+    setForm(task ? { ...empty, ...task } : { ...empty, project_id: defaultProjectId || '' });
   }, [task, defaultProjectId]);
+
+  const hasSubtasks = Boolean(task) && (tasks || []).some((t) => t.parent_task_id === task.id);
+  const parentOptions = (tasks || []).filter((t) => (
+    String(t.project_id) === String(form.project_id) &&
+    !t.parent_task_id &&
+    (!task || t.id !== task.id)
+  ));
 
   useEffect(() => {
     titleInputRef.current?.focus();
@@ -29,7 +36,12 @@ export default function TaskForm({ task, projects, defaultProjectId, onSubmit, o
 
   const handleChange = (e) => {
     setError('');
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm((f) => {
+      const next = { ...f, [name]: value };
+      if (name === 'project_id' && value !== f.project_id) next.parent_task_id = '';
+      return next;
+    });
   };
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -77,6 +89,21 @@ export default function TaskForm({ task, projects, defaultProjectId, onSubmit, o
                 <option key={project.id} value={project.id}>{project.name}</option>
               ))}
             </select>
+          </div>
+          <div className="task-form__field">
+            <label htmlFor="task-parent" className="task-form__label">Parent Task</label>
+            {hasSubtasks ? (
+              <p style={{ fontSize: '12px', color: '#64748b', margin: 0 }}>
+                This task already has subtasks, so it can't be nested under another task.
+              </p>
+            ) : (
+              <select id="task-parent" name="parent_task_id" value={form.parent_task_id || ''} onChange={handleChange} className="task-form__control">
+                <option value="">None (top-level task)</option>
+                {parentOptions.map((t) => (
+                  <option key={t.id} value={t.id}>{t.title}</option>
+                ))}
+              </select>
+            )}
           </div>
           <div className="task-form__field">
             <label htmlFor="task-description" className="task-form__label">Description</label>
